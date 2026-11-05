@@ -33,6 +33,9 @@ def preprocess_for_ocr(page: Image.Image) -> PreprocessingResult:
     - produce an adaptive binary image for OCR.
     """
 
+    # Normalize palette and one-bit images using their actual colors, not palette indices.
+    if page.mode not in ("RGB", "RGBA", "L", "I", "F", "I;16"):
+        page = page.convert("RGB")
     img_array = np.array(page)
     if img_array.dtype != np.uint8:
         img_array = cv2.normalize(img_array, None, 0, 255, cv2.NORM_MINMAX)
@@ -61,16 +64,17 @@ def preprocess_for_ocr(page: Image.Image) -> PreprocessingResult:
         1,
         np.pi / 180,
         80,
-        minLineLength=max(width // 15, 1),
+        minLineLength=max(width // 8, 30),
         maxLineGap=15,
     )
 
     angles: list[float] = []
     if lines is not None:
-        for line in lines[:30]:
+        for line in lines:
             x1, y1, x2, y2 = line[0]
             angle = np.degrees(np.arctan2(y2 - y1, x2 - x1))
-            if 0.5 < abs(angle) < 45:
+            # Include level baselines; excluding zero biases upright drawings toward text strokes.
+            if abs(angle) <= 15:
                 angles.append(float(angle))
 
     deskew_angle = float(np.median(angles)) if angles else 0.0

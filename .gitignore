@@ -1,8 +1,8 @@
+.venv/
+venv/
 __pycache__/
 *.py[cod]
 .DS_Store
-.venv/
-venv/
 *.pt
 *.pth
 *.onnx
@@ -13,7 +13,9 @@ venv/
 *.jpeg
 *.png
 !assets/*.svg
+!assets/synthetic-comparison.png
 data/
 checkpoints/
+.pytest_cache/
 outputs/
 crash_reports/
